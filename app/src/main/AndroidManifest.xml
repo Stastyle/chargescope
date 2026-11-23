@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:supportsRtl="true" android:theme="@style/AppTheme">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    <provider android:name="com.touchless.studio.newapp82a9a1.studio.TouchlessStudioInit" android:authorities="com.touchless.studio.newapp82a9a1.touchless-studio" android:exported="false"/></application>
+</manifest>
