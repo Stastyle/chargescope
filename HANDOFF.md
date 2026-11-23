@@ -13,7 +13,7 @@ This file describes the project exactly as exported. Sections are generated from
 |---|---|
 | App name | ChargeScope |
 | Package (applicationId) | `com.touchless.studio.newapp82a9a1` |
-| Version | 1.0 (build 7) |
+| Version | 1.0 (build 9) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -22,23 +22,29 @@ This file describes the project exactly as exported. Sections are generated from
 Components declared in `app/src/main/AndroidManifest.xml`:
 
 - activity `.MainActivity` — launcher entry point
+- service `.ChargeMonitorService`
 
 Navigation between screens is implemented in the Java sources (explicit `Intent`s); see section 6.
 
 ## 4. Permissions
 
-None. The app requests no Android permissions.
+- `android.permission.POST_NOTIFICATIONS`
+- `android.permission.FOREGROUND_SERVICE`
+- `android.permission.FOREGROUND_SERVICE_SPECIAL_USE`
+- `android.permission.WAKE_LOCK`
 
 ## 5. Data model and storage
 
-The sources use no persistent storage (no SQLite, no SharedPreferences).
+- SharedPreferences: key/value settings.
 
 ## 6. Source tree
 
 ```
 studio.json  (372 bytes)
-app/src/main/AndroidManifest.xml  (606 bytes)
-app/src/main/java/com/touchless/studio/newapp82a9a1/MainActivity.java  (35088 bytes)
+app/src/main/AndroidManifest.xml  (1318 bytes)
+app/src/main/java/com/touchless/studio/newapp82a9a1/ChargeDiagnostics.java  (14703 bytes)
+app/src/main/java/com/touchless/studio/newapp82a9a1/ChargeMonitorService.java  (6788 bytes)
+app/src/main/java/com/touchless/studio/newapp82a9a1/MainActivity.java  (48128 bytes)
 app/src/main/java/com/touchless/studio/newapp82a9a1/kit/Dialogs.java  (1938 bytes)
 app/src/main/java/com/touchless/studio/newapp82a9a1/kit/EdgeToEdge.java  (1340 bytes)
 app/src/main/java/com/touchless/studio/newapp82a9a1/kit/Fields.java  (1001 bytes)
@@ -59,6 +65,7 @@ app/src/main/res/color/kit_on_outlined.xml  (420 bytes)
 app/src/main/res/color/kit_on_segment.xml  (506 bytes)
 app/src/main/res/color/kit_on_tonal.xml  (430 bytes)
 app/src/main/res/drawable/cs_ic_chart.xml  (452 bytes)
+app/src/main/res/drawable/cs_ic_debug.xml  (479 bytes)
 app/src/main/res/drawable/cs_ic_info.xml  (472 bytes)
 app/src/main/res/drawable/cs_ic_overview.xml  (465 bytes)
 app/src/main/res/drawable/ic_launcher_background.xml  (299 bytes)
@@ -187,6 +194,24 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-23 13:25:25 | launched | {"text":""} |
 | 2026-11-23 13:25:46 | installed | {"text":"build 7 · com.touchless.studio.newapp82a9a1"} |
 | 2026-11-23 13:25:46 | launched | {"text":""} |
+| 2026-11-23 13:27:17 | status | {"text":"הושלם: יישור כיתובי ניווט, בדיקת הרשאות, התקנת Build 7 ובדיקת פתיחה מוצלחת. הקוד נדחף למאגר GitHub פרטי."} |
+| 2026-11-23 14:44:43 | edit | {"path":"app\/src\/main\/AndroidManifest.xml","bytes":830} |
+| 2026-11-23 14:44:43 | permissions | {"permissions":["android.permission.POST_NOTIFICATIONS","android.permission.FOREGROUND_SERVICE","android.permission.WAKE_LOCK"]} |
+| 2026-11-23 14:46:39 | edit | {"path":"app\/src\/main\/AndroidManifest.xml","bytes":1318} |
+| 2026-11-23 14:46:39 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/ChargeDiagnostics.java","bytes":14381} |
+| 2026-11-23 14:46:39 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/ChargeMonitorService.java","bytes":6721} |
+| 2026-11-23 14:48:31 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/MainActivity.java","bytes":47615} |
+| 2026-11-23 14:48:31 | edit | {"path":"app\/src\/main\/res\/drawable\/cs_ic_debug.xml","bytes":479} |
+| 2026-11-23 14:48:37 | build_ok | {"version_code":8,"sha256":"796c274c5c9524f0a5a4e3ef035a84e7eb7f834f3402bf14f2105eccfbc9ddb1","bytes":103925,"millis":437,"steps":{"resources":67,"compile":119,"dex":210,"package":33,"sign":8}} |
+| 2026-11-23 14:48:51 | installed | {"text":"build 8 · com.touchless.studio.newapp82a9a1"} |
+| 2026-11-23 14:48:51 | launched | {"text":""} |
+| 2026-11-23 14:49:15 | launched | {"text":""} |
+| 2026-11-23 14:50:44 | launched | {"text":""} |
+| 2026-11-23 14:56:38 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/MainActivity.java","bytes":48128} |
+| 2026-11-23 14:56:38 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/ChargeMonitorService.java","bytes":6788} |
+| 2026-11-23 14:56:38 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newapp82a9a1\/ChargeDiagnostics.java","bytes":14703} |
+| 2026-11-23 14:57:18 | build_ok | {"version_code":9,"sha256":"5d6ee119be20aadb38fa8222c3bef9fdd8203c2eb429c83ce00b3ba64fb53e20","bytes":103925,"millis":178,"steps":{"resources":27,"compile":47,"dex":83,"package":16,"sign":5}} |
+| 2026-11-23 14:57:50 | installed | {"text":"build 9 · com.touchless.studio.newapp82a9a1"} |
 
 ## 11. Known bugs and limitations
 

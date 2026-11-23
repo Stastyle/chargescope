@@ -10,7 +10,7 @@ android {
         applicationId = "com.touchless.studio.newapp82a9a1"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
+        versionCode = 9
         versionName = "1.0"
     }
 

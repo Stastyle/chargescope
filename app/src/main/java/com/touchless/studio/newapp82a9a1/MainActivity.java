@@ -10,6 +10,10 @@ import android.os.SystemClock;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import com.touchless.studio.newapp82a9a1.kit.Snack;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -154,6 +158,7 @@ public class MainActivity extends Activity {
         nav.addView(navItem("סקירה",R.drawable.cs_ic_overview),new LinearLayout.LayoutParams(0,dp(74),1));
         nav.addView(navItem("מגמות",R.drawable.cs_ic_chart),new LinearLayout.LayoutParams(0,dp(74),1));
         nav.addView(navItem("פרטים",R.drawable.cs_ic_info),new LinearLayout.LayoutParams(0,dp(74),1));
+        nav.addView(navItem("אבחון",R.drawable.cs_ic_debug),new LinearLayout.LayoutParams(0,dp(74),1));
         root.addView(nav,new LinearLayout.LayoutParams(-1,dp(74)));
         NavBar.bind(nav,0,this::showTab);
     }
@@ -193,6 +198,7 @@ public class MainActivity extends Activity {
         if(next==0) overview();
         if(next==1) trends();
         if(next==2) details();
+        if(next==3) diagnostics();
         NavBar.select(nav,next);
         scroller.scrollTo(0,0);
         render();
@@ -274,6 +280,194 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams tipP=new LinearLayout.LayoutParams(-1,-2);
         tipP.topMargin=dp(10);info.addView(tip,tipP);
     }
+
+    private void diagnostics(){
+        topTitle("WIRELESS DEBUG","אבחון טעינה","בודקים האם המכשיר נטען לאט או שצורכי האנרגיה גבוהים.");
+        LinearLayout warning=card();
+        warning.addView(text("15W על המטען ≠ 15W בסוללה",R.style.Text_Subtitle,R.color.primary_text));
+        gap(warning,7);
+        warning.addView(body("הספק שמופיע ב-ChargeScope מחושב מהסוללה, אחרי צריכת המכשיר. אי אפשר להסיק ממנו לבדו כמה ואט משטח הטעינה משדר."));
+        LinearLayout live=card();
+        live.addView(text("נתונים בזמן אמת",R.style.Text_Subtitle,R.color.on_surface));
+        gap(live,10);
+        rowValue(live,"מקור החיבור",2401);
+        rowValue(live,"נטו בסוללה",2402);
+        rowValue(live,"טמפרטורת סוללה",2403);
+        rowValue(live,"דרגת חום מערכת",2404);
+        rowValue(live,"מצב המסך",2405);
+        rowValue(live,"מגבלת הספק מדווחת",2406);
+        gap(live,8);
+        TextView finding=body("—");finding.setId(2408);
+        finding.setTextColor(getColor(R.color.primary_text));
+        live.addView(finding);
+        LinearLayout runner=card();
+        runner.addView(text("בדיקה מבוקרת • עד 10 דקות",R.style.Text_Subtitle,R.color.on_surface));
+        gap(runner,8);
+        runner.addView(body("התחל הקלטה. ב-Fold8 Ultra יש ליישר את הסליל שבתחתית גב המכשיר עם מרכז המטען - לא את מרכז הטלפון. המתן 2 דקות, כבה מסך ל-2 דקות ואז בדוק שינוי מיקום או כיסוי."));
+        gap(runner,14);
+        Button toggle=new Button(this,null,0,R.style.Button_Filled);
+        toggle.setId(2407);
+        toggle.setText("התחל בדיקת טעינה");
+        toggle.setOnClickListener(v->toggleDiagnostics());
+        runner.addView(toggle,new LinearLayout.LayoutParams(-1,dp(50)));
+        gap(runner,9);
+        TextView state=caption("הבדיקה טרם התחילה");state.setId(2409);
+        runner.addView(state);
+        gap(runner,12);
+        LinearLayout marks=horizontal();
+        Button reposition=new Button(this,null,0,R.style.Button_Tonal);
+        reposition.setText("שיניתי מיקום");
+        reposition.setTextSize(13);
+        reposition.setOnClickListener(v->markDiagnostics("שינוי מיקום המטען / מיקום הטלפון"));
+        LinearLayout.LayoutParams m1=new LinearLayout.LayoutParams(0,dp(50),1);
+        m1.setMarginEnd(dp(6));marks.addView(reposition,m1);
+        Button cover=new Button(this,null,0,R.style.Button_Tonal);
+        cover.setText("הסרתי כיסוי");
+        cover.setTextSize(13);
+        cover.setOnClickListener(v->markDiagnostics("הסרתי כיסוי"));
+        marks.addView(cover,new LinearLayout.LayoutParams(0,dp(50),1));
+        runner.addView(marks);
+        gap(runner,12);
+        Button export=new Button(this,null,0,R.style.Button_Outlined);
+        export.setText("שתף CSV ודו״ח אבחון");
+        export.setOnClickListener(v->ChargeDiagnostics.export(this));
+        runner.addView(export,new LinearLayout.LayoutParams(-1,dp(50)));
+        gap(runner,10);
+        runner.addView(caption("המידע נשמר מקומית בטלפון. קבצים נוצרים בתיקיית Downloads רק כשמשתפים. ההקלטה נעצרת אוטומטית לאחר 10 דקות."));
+        LinearLayout stats=card();
+        stats.addView(text("השוואת מסך דלוק / כבוי",R.style.Text_Subtitle,R.color.on_surface));
+        gap(stats,10);
+        rowValue(stats,"מספר מדידות",2410);
+        rowValue(stats,"ממוצע נטו • מסך דלוק",2411);
+        rowValue(stats,"ממוצע נטו • מסך כבוי",2412);
+        rowValue(stats,"שיא חום",2413);
+        rowValue(stats,"שיא הספק נטו",2414);
+        stats.addView(caption("ההשוואה אינה מדידה של הספק המטען. כדי להסיק מסקנות, יש להשוות באותו אחוז סוללה, טמפרטורה ומיקום."));
+        LinearLayout hardware=card();
+        hardware.addView(text("חומרת טעינה • ערכים גולמיים",R.style.Text_Subtitle,R.color.on_surface));
+        gap(hardware,10);
+        rowValue(hardware,"כניסת זרם מדווחת",2415);
+        rowValue(hardware,"מתח כניסה מדווח",2416);
+        rowValue(hardware,"זרם מקלט אלחוטי",2417);
+        rowValue(hardware,"מתח מקלט אלחוטי",2418);
+        rowValue(hardware,"מגבלת זרם מקלט",2419);
+        rowValue(hardware,"סוג טעינה (יצרן)",2420);
+        rowValue(hardware,"מצב חיבור (יצרן)",2421);
+        gap(hardware,8);
+        hardware.addView(caption("שדות שהיצרן חוסם יופיעו כ״לא נגיש״. מגבלות זרם ומתח אינן מדידה של הספק בפועל; לא מבצעים המרת יחידות לערכים גולמיים לא מאומתים."));
+        LinearLayout instructions=card();
+        instructions.addView(text("מה כדאי לבדוק?",R.style.Text_Subtitle,R.color.on_surface));
+        gap(instructions,9);
+        instructions.addView(body("1. מטען קיר שמתאים למשטח, כולל תקן ההזנה הנדרש לו."));
+        gap(instructions,5);
+        instructions.addView(body("2. ב-Fold8 Ultra סליל הטעינה ממוקם בחלק התחתון של גב המכשיר. יישר את החלק התחתון עם מרכז משטח הטעינה; שינוי מיקום קטן עשוי לשנות את ההספק."));
+        gap(instructions,5);
+        instructions.addView(body("3. כיסוי עבה או אביזרי מתכת, וטמפרטורת הטלפון."));
+        gap(instructions,5);
+        instructions.addView(body("4. טעינה מהירה אלחוטית בהגדרות Samsung, הגנת סוללה ואחוז טעינה נמוך מספיק לבדיקה."));
+        gap(instructions,5);
+        instructions.addView(body("5. השוואה עם מטען אלחוטי אחר. לבדיקת הספק אמיתי צריך מד כניסה למטען או נתוני מקלט זמינים."));
+    }
+    private boolean isDiagnosticsRecording(){
+        SharedPreferences p=ChargeDiagnostics.prefs(this);
+        boolean requested=p.getBoolean("active",false);
+        long last=p.getLong("last_sample",0);
+        if(requested && System.currentTimeMillis()-last>16000){
+            p.edit().putBoolean("active",false).apply();
+            return false;
+        }
+        return requested;
+    }
+    private void toggleDiagnostics(){
+        if(isDiagnosticsRecording()){
+            Intent stop=new Intent(this,ChargeMonitorService.class).setAction(ChargeMonitorService.STOP);
+            startService(stop);
+            Snack.show(this,"ההקלטה נעצרה. אפשר לשתף את הדו״ח.");
+            handler.postDelayed(this::renderDiagnostics,650);
+        }else{
+            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},603);
+            }else startDiagnostics();
+        }
+    }
+    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grants){
+        super.onRequestPermissionsResult(requestCode,permissions,grants);
+        if(requestCode==603)startDiagnostics();
+    }
+    private void startDiagnostics(){
+        try{
+            Intent start=new Intent(this,ChargeMonitorService.class).setAction(ChargeMonitorService.START);
+            if(Build.VERSION.SDK_INT>=26)startForegroundService(start);else startService(start);
+            Snack.show(this,"מתחילה בדיקת טעינה למשך עד 10 דקות");
+            handler.postDelayed(this::renderDiagnostics,750);
+        }catch(Exception e){
+            Snack.show(this,"לא ניתן להפעיל הקלטה ברקע: "+e.getClass().getSimpleName());
+        }
+    }
+    private void markDiagnostics(String marker){
+        if(!isDiagnosticsRecording()){
+            Snack.show(this,"יש להתחיל בדיקה לפני סימון שינוי");
+            return;
+        }
+        try{
+            startService(new Intent(this,ChargeMonitorService.class)
+                .setAction(ChargeMonitorService.MARK).putExtra(ChargeMonitorService.EXTRA_MARK,marker));
+            Snack.show(this,"סומן בלוג: "+marker);
+        }catch(Exception e){Snack.show(this,"לא ניתן לסמן את האירוע");}
+    }
+    private String rawText(String raw){return raw==null||raw.isEmpty()?"לא נגיש":raw;}
+    private void renderDiagnostics(){
+        ChargeDiagnostics.Capture c=ChargeDiagnostics.capture(this);
+        SharedPreferences pref=ChargeDiagnostics.prefs(this);
+        boolean active=isDiagnosticsRecording();
+        set(2401,ChargeDiagnostics.cableLabel(c.plugged));
+        set(2402,Double.isFinite(c.netWatts())?num(c.netWatts(),2)+" W":"לא זמין");
+        set(2403,Double.isFinite(c.degrees())?num(c.degrees(),1)+" °C":"לא זמין");
+        set(2404,ChargeDiagnostics.thermalLabel(c.thermal));
+        set(2405,c.interactive?"דלוק":"כבוי");
+        set(2406,Double.isFinite(c.maxClaimedWatts())?num(c.maxClaimedWatts(),1)+" W (מקס׳, לא מדידה)":"לא מדווח");
+        set(2408,interpretation(c,pref));
+        Button toggle=page.findViewById(2407);
+        if(toggle!=null){
+            toggle.setText(active?"עצור הקלטה":"התחל בדיקת טעינה");
+            toggle.setBackgroundResource(active?R.drawable.kit_btn_error:R.drawable.kit_btn_filled);
+        }
+        int n=pref.getInt("count",0);
+        long elapsed=System.currentTimeMillis()-pref.getLong("start",System.currentTimeMillis());
+        String status=active?"מקליט כעת • "+(Math.max(0,elapsed)/60000)+" דקות מתוך 10":"ההקלטה אינה פעילה";
+        set(2409,status+" • "+n+" דגימות");
+        set(2410,""+n);
+        int on=pref.getInt("on_count",0),off=pref.getInt("off_count",0);
+        set(2411,on>0?num(pref.getFloat("on_average",0),2)+" W ("+on+")":"אין מדידות");
+        set(2412,off>0?num(pref.getFloat("off_average",0),2)+" W ("+off+")":"אין מדידות");
+        set(2413,pref.getFloat("max_temp",-999)>-100?num(pref.getFloat("max_temp",0),1)+" °C":"אין מדידות");
+        set(2414,pref.getFloat("peak_power",-999)>-100?num(pref.getFloat("peak_power",0),2)+" W":"אין מדידות");
+        set(2415,c.chargingMaxCurrent>0?c.chargingMaxCurrent+" µA":"לא מדווח");
+        set(2416,c.chargingMaxVoltage>0?c.chargingMaxVoltage+" µV":"לא מדווח");
+        set(2417,rawText(c.wCurrent));
+        set(2418,rawText(c.wVoltage));
+        set(2419,rawText(c.wLimit));
+        set(2420,rawText(c.wType));
+        set(2421,rawText(c.wOnline));
+    }
+    private String interpretation(ChargeDiagnostics.Capture c,SharedPreferences p){
+        if(c.plugged!=BatteryManager.BATTERY_PLUGGED_WIRELESS)
+            return "אין כרגע חיבור אלחוטי. כדי לאבחן 1W יש להניח את הטלפון על המטען.";
+        if(c.thermal>=2)
+            return "יש לחץ תרמי לפי Android. חימום עלול לצמצם הספק, אבל אינו מוכיח את הסיבה.";
+        if(Double.isFinite(c.degrees())&&c.degrees()>=40)
+            return "טמפרטורת הסוללה גבוהה יחסית. בדוק צירוף של חום, מיקום וכיסוי.";
+        if(c.percent>=80)
+            return "הסוללה כבר ב-"+c.percent+"%. בקרת טעינה או האטה לקראת הסיום עשויות להשפיע.";
+        if(p.getInt("off_count",0)>=15&&p.getInt("on_count",0)>=15){
+            float diff=p.getFloat("off_average",0)-p.getFloat("on_average",0);
+            if(diff>=1.5f)return "במדידה זו נטו בסוללה עלה כשהמסך כבה. חלק מהפער עשוי להיות צריכת המכשיר.";
+        }
+        if(Double.isFinite(c.netWatts())&&c.netWatts()<3)
+            return "נטו בסוללה נמוך. ב-Fold8 Ultra יישר דווקא את החלק התחתון של גב המכשיר עם מרכז המטען; בדוק גם כיסוי ומתאם קיר.";
+        return "לא נמצאה אינדיקציה חד-משמעית למגבלה. בדיקה מבוקרת תאפשר להשוות תנאים.";
+    }
+
     private void tile(LinearLayout parent,String label,int valueId,String unit,int accent){
         LinearLayout c=vertical();
         c.setBackgroundResource(R.drawable.kit_card);
@@ -448,7 +642,7 @@ public class MainActivity extends Activity {
             set(2204,count>0?num(max,2)+" W":"לא זמין");
             set(2205,sessionStartMs>0?num(sessionEnergyWh,3)+" Wh":"לא זמין");
             set(2206,initialCounter>=0&&s.chargeCounterUah>=0?num((s.chargeCounterUah-initialCounter)/1000.0,0)+" mAh":"לא זמין");
-        }else{
+        }else if(tab==2){
             set(2301,s.percent<0?"לא זמין":s.percent+"%");
             set(2302,s.voltage>0?s.voltage+" mV":"לא זמין");
             set(2303,s.currentUa!=Long.MIN_VALUE?s.currentUa+" µA":"לא זמין");
@@ -462,6 +656,8 @@ public class MainActivity extends Activity {
             set(2311,s.protocol);
             set(2312,s.protocolEvidence);
             set(2313,s.etaMs>=0?timeLeft(s.etaMs):"לא זמין");
+        }else if(tab==3){
+            renderDiagnostics();
         }
     }
     private String estimate80(Snapshot s){

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Package | `com.touchless.studio.newapp82a9a1` |
-| Version | 1.0 (build 7) |
+| Version | 1.0 (build 9) |
 
 ## Build
 
