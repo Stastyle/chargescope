@@ -1,19 +1,57 @@
-<!-- Written by Touchless Studio. Edit this file on GitHub and Studio leaves it as it is. -->
-
 # ChargeScope
 
-האפליקציה אמורה לעשות בקרה על טעינה של הטלפון גם בחוץ וגם באלחוטי להציג את הפרוטוקול שבו החיבור עובד ואת קצב הטעינה צפי מתי הולך לסיים טעינה ועוד מידע מעניין ורלוונטי
+אפליקציית אנדרואיד שמראה מה קורה בפועל בזמן שהטלפון נטען, בכבל או באלחוטי: ההספק שנכנס לסוללה, הזרם, המתח, הטמפרטורה, סוג החיבור והצפי לסיום הטעינה. כוללת בדיקת טעינה מבוקרת לאבחון טעינה אלחוטית איטית.
+
+An Android app that shows what is actually happening while the phone charges, wired or
+wireless: net power into the battery, current, voltage, temperature, connection type and
+the estimated time to full. It includes a controlled charging test for diagnosing slow
+wireless charging. The interface is in Hebrew.
+
+## הורדה
+
+מורידים את ה-APK מה-[Release האחרון](https://github.com/Stastyle/chargescope/releases/latest) ופותחים אותו בטלפון. אנדרואיד יבקש פעם אחת אישור להתקנה מהמקור הזה. נדרש אנדרואיד 8.0 ומעלה.
+
+## מה יש באפליקציה
+
+- **סקירה:** אחוז הסוללה, ההספק נטו בצד הסוללה, זרם, מתח, טמפרטורה, צפי לסיום הטעינה והזמן שנותר עד 80%. מוצגים גם אופן החיבור (USB, מתאם קיר, אלחוטי או תחנת עגינה) והפרוטוקול, כשהמערכת חושפת אותו.
+- **מגמות:** גרפים של הספק וטמפרטורה לעד 30 הדקות האחרונות, בדגימה כל 2 שניות, וסיכום מדידה עם הספק ממוצע, הספק שיא והאנרגיה המשוערת שנכנסה לסוללה.
+- **פרטים:** הערכים הגולמיים והמקור של כל אחד: מדדי הסוללה שאנדרואיד מדווח, ונתוני חומרת הטעינה שהיצרן חושף, כמו זרם ומתח של המקלט האלחוטי. שדה שהיצרן חוסם מוצג כ"לא נגיש".
+- **אבחון:** בדיקת טעינה מבוקרת של עד 10 דקות, שממשיכה לרוץ גם כשהמסך כבוי. במהלך הבדיקה אפשר לסמן אירועים (שיניתי מיקום, הסרתי כיסוי), ובסופה להשוות את ההספק עם מסך דלוק מול מסך כבוי ולשתף קובץ CSV ודו"ח אבחון.
+
+## מה חשוב לדעת
+
+- **ההספק נמדד בצד הסוללה** (זרם כפול מתח), אחרי הצריכה של המכשיר עצמו. זה לא ההספק שהמטען מספק: 15W על המטען אינם 15W בסוללה.
+- **זיהוי פרוטוקול מוגבל.** USB-PD, PPS, Quick Charge, Samsung AFC ו-Qi מוצגים רק כשהמכשיר חושף סימון מפורש. האפליקציה לא מנחשת.
+- **האפליקציה מודדת בלבד.** היא לא משנה את מתח המטען, לא מנהלת משא ומתן על הטעינה ולא כופה פרוטוקול.
+- **המגמות נאספות רק כשהאפליקציה פתוחה.** בדיקת האבחון היא היוצאת מן הכלל, והיא נעצרת לבד אחרי 10 דקות.
+- הנחיות האבחון לטעינה אלחוטית (מיקום הסליל) נכתבו עבור Galaxy Z Fold8 Ultra.
+
+## פרטיות
+
+לאפליקציה אין הרשאת אינטרנט. המדידות נשמרות בטלפון, וקבצים נוצרים בתיקיית Downloads רק כשמשתפים דו"ח.
+
+## הרשאות
+
+| הרשאה | למה |
+|---|---|
+| התראות | ההתראה של בדיקת הטעינה, עם כפתור עצירה |
+| שירות חזית (foreground service) | הרצת בדיקת הטעינה ברקע |
+| מניעת שינה (wake lock) | המשך הדגימה כשהמסך כבוי |
+
+מדידת הסוללה עצמה נעשית דרך ה-API הרגיל של אנדרואיד ואינה דורשת הרשאה.
+
+## בנייה
 
 | | |
 |---|---|
 | Package | `com.touchless.studio.newapp82a9a1` |
-| Version | 1.0 (build 9) |
+| שפה / ממשק | Java, רכיבי View של אנדרואיד, בלי ספריות חיצוניות |
 
-## Build
+- **במחשב:** פותחים את התיקייה ב-Android Studio (קובצי ה-Gradle נמצאים כאן), או מריצים `gradle :app:assembleDebug`.
+- **בטלפון:** פותחים את הפרויקט ב-Touchless Studio ולוחצים Build.
 
-- **On the phone:** open it in Touchless Studio and tap Build.
-- **On a computer:** open this folder in Android Studio (the Gradle files are here), or run `gradle :app:assembleDebug`.
+בנייה מהריפו נחתמת במפתח שונה מזה של ה-APK שב-Release, ולכן אנדרואיד לא יתקין אותה מעל האפליקציה המותקנת. צריך להסיר קודם את הגרסה הקיימת.
 
-See [HANDOFF.md](HANDOFF.md) for how the app is put together. `studio.json` is Studio's description of the project.
+[HANDOFF.md](HANDOFF.md) מתאר איך האפליקציה בנויה. `studio.json` הוא תיאור הפרויקט של Touchless Studio.
 
-Made with Touchless Studio. The key that signs the app stays on the phone.
+נבנה עם Touchless Studio.
